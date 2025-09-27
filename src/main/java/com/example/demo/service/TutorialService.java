@@ -6,6 +6,7 @@ import com.example.demo.model.Tutorial;
 import com.example.demo.repository.TutorialRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TutorialService {
@@ -24,7 +26,7 @@ public class TutorialService {
         Tutorial tutorial=new Tutorial();
         tutorial.setTitle(tutorialInput.getTitle());
         tutorial.setDescription(tutorialInput.getDescription());
-        tutorial.setCategory(tutorialInput.getCategory());
+        tutorial.setCategory(tutorialInput.getCategory().toLowerCase());
         tutorial.setPublished(tutorialInput.isPublished());
 
         Tutorial save = tutorialRepository.save(tutorial);
@@ -104,5 +106,57 @@ public class TutorialService {
 
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    public ResponseEntity<List<Tutorial>> getPublishedTutorial() {
+
+        List<Tutorial> byPublished = tutorialRepository.findAllByPublished(true);
+
+        if(byPublished.isEmpty())
+        {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(byPublished);
+    }
+
+    public ResponseEntity<List<Tutorial>> getDraftTutorial() {
+        List<Tutorial> byDraft = tutorialRepository.findAllByPublished(false);
+        if (byDraft.isEmpty())
+        {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok(byDraft);
+
+    }
+
+
+    public ResponseEntity<List<Tutorial>> getByCategory(String category) {
+        String lowerCase = category.toLowerCase();
+        List<Tutorial> allByCategory = tutorialRepository.findAllByCategory(lowerCase);
+        if (allByCategory.isEmpty())
+        {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(allByCategory);
+    }
+
+    public ResponseEntity<List<Tutorial>> search(String title) {
+        List<Tutorial> byTitle = tutorialRepository.findByTitle(title);
+
+        log.debug(String.valueOf(byTitle));
+        if (byTitle.isEmpty())
+        {
+            List<Tutorial> allByCategory = tutorialRepository.findAllByCategory(title);
+            log.debug(allByCategory.toString());
+            if (allByCategory.isEmpty())
+            {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+            return ResponseEntity.ok(allByCategory);
+
+        }
+
+        return ResponseEntity.ok(byTitle);
     }
 }

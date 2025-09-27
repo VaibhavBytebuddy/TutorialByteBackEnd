@@ -25,6 +25,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
 
+
     public ResponseEntity<?> createUser( SignUpDto user) {
 
         log.info("this is createUser method");

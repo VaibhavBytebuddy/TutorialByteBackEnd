@@ -26,6 +26,18 @@ public class TutorialController {
         return tutorialService.createTutorial(tutorialInput);
     }
 
+    @GetMapping("/published")
+    public ResponseEntity<List<Tutorial>> getPublishedTutorial()
+    {
+        return tutorialService.getPublishedTutorial();
+    }
+
+    @GetMapping("/draft")
+    public ResponseEntity<List<Tutorial>> getDraftTutorial()
+    {
+        return tutorialService.getDraftTutorial();
+    }
+
     @GetMapping
     public ResponseEntity<List<Tutorial>> getTutorials()
     {
@@ -51,5 +63,16 @@ public class TutorialController {
         return tutorialService.deleteById(id);
     }
 
+    @GetMapping("/category/{category}")
+    public ResponseEntity<List<Tutorial>> getByCategory(@PathVariable String category)
+    {
+        return tutorialService.getByCategory(category);
+    }
+
+    @GetMapping("/search/{query}")
+    public ResponseEntity<List<Tutorial>> search(@PathVariable String query)
+    {
+        return tutorialService.search(query);
+    }
 
 }
